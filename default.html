@@ -17,28 +17,48 @@
       </label>
     </div>
 
-    <h2>현재 단축키 설정</h2>
+    <hr class="divider">
 
     <div class="content">
       <!-- 왼쪽 그룹 -->
       <div class="key-group">
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="prevKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="prevKeyToggle" aria-label="이전 글 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>이전 글:</span>
           <input type="text" id="prevKeyInput" disabled />
         </div>
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="nextKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="nextKeyToggle" aria-label="다음 글 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>다음 글:</span>
           <input type="text" id="nextKeyInput" disabled />
         </div>
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="prevPageKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="prevPageKeyToggle" aria-label="이전 페이지 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>이전 페이지:</span>
           <input type="text" id="prevPageKeyInput" disabled />
         </div>
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="nextPageKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="nextPageKeyToggle" aria-label="다음 페이지 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>다음 페이지:</span>
           <input type="text" id="nextPageKeyInput" disabled />
         </div>
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="scrollTopKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="scrollTopKeyToggle" aria-label="맨 위로 이동 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>맨 위로 이동:</span>
           <input type="text" id="scrollTopKeyInput" disabled />
         </div>
@@ -46,27 +66,47 @@
 
       <!-- 오른쪽 그룹 -->
       <div class="key-group">
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="writeKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="writeKeyToggle" aria-label="글쓰기 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>글쓰기:</span>
           <input type="text" id="writeKeyInput" disabled />
         </div>
-        <div class="alt-hint">Alt + 해당 키 → 글작성 완료</div>
+        <div class="alt-hint" data-shortcut-hint="writeKey">Alt + 해당 키 → 글작성 완료</div>
 
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="commentKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="commentKeyToggle" aria-label="댓글 입력 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>댓글 입력:</span>
           <input type="text" id="commentKeyInput" disabled />
         </div>
-        <div class="alt-hint">Alt + 해당 키 → 댓글 작성</div>
+        <div class="alt-hint" data-shortcut-hint="commentKey">Alt + 해당 키 → 댓글 작성</div>
 
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="likeKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="likeKeyToggle" aria-label="추천 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>추천:</span>
           <input type="text" id="likeKeyInput" disabled />
         </div>
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="dislikeKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="dislikeKeyToggle" aria-label="비추천 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>비추천:</span>
           <input type="text" id="dislikeKeyInput" disabled />
         </div>
-        <div class="shortcut-row">
+        <div class="shortcut-row" data-shortcut="bestKey">
+          <label class="switch switch-sm">
+            <input type="checkbox" id="bestKeyToggle" aria-label="개념글 단축키 활성화">
+            <span class="slider"></span>
+          </label>
           <span>개념글:</span>
           <input type="text" id="bestKeyInput" disabled />
         </div>

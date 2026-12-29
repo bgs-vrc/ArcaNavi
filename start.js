@@ -1,18 +1,34 @@
+const DEFAULT_KEYS = {
+  prevKey: 'z',
+  nextKey: 'x',
+  prevPageKey: 'a',
+  nextPageKey: 's',
+  scrollTopKey: 'q',
+  writeKey: 'w',
+  commentKey: 'c',
+  likeKey: 'v',
+  dislikeKey: 'f',
+  bestKey: 'd'
+};
+
+const SHORTCUT_KEYS = Object.keys(DEFAULT_KEYS);
+
 let isEnabled = true;
+const shortcutKeys = { ...DEFAULT_KEYS };
+const shortcutEnabled = SHORTCUT_KEYS.reduce((acc, key) => {
+  acc[key] = true;
+  return acc;
+}, {});
 
 chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
+  if (!keys) return;
+
   isEnabled = keys.enabled !== false;
 
-  const prevKey = keys.prevKey?.toLowerCase() || 'z';
-  const nextKey = keys.nextKey?.toLowerCase() || 'x';
-  const prevPageKey = keys.prevPageKey?.toLowerCase() || 'a';
-  const nextPageKey = keys.nextPageKey?.toLowerCase() || 's';
-  const scrollTopKey = keys.scrollTopKey?.toLowerCase() || 'q';
-  const writeKey = keys.writeKey?.toLowerCase() || 'w';
-  const commentKey = keys.commentKey?.toLowerCase() || 'c';
-  const likeKey = keys.likeKey?.toLowerCase() || 'v';
-  const dislikeKey = keys.dislikeKey?.toLowerCase() || 'f';
-  const bestKey = keys.bestKey?.toLowerCase() || 'd';
+  SHORTCUT_KEYS.forEach((key) => {
+    shortcutKeys[key] = keys[key]?.toLowerCase() || DEFAULT_KEYS[key];
+    shortcutEnabled[key] = keys[`${key}Enabled`] !== false;
+  });
 
   document.addEventListener('keydown', async (event) => {
     if (!isEnabled) return;
@@ -26,13 +42,15 @@ chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
       active?.classList.contains('reply-form-textarea') ||
       active?.closest('.reply-form-textarea-wrapper');
 
-    if (event.altKey && key === writeKey) {
+    if (event.altKey && key === shortcutKeys.writeKey) {
+      if (!shortcutEnabled.writeKey) return;
       const submitBtn = document.querySelector('#submitBtn');
       if (submitBtn) submitBtn.click();
       return;
     }
 
-    if (event.altKey && key === commentKey) {
+    if (event.altKey && key === shortcutKeys.commentKey) {
+      if (!shortcutEnabled.commentKey) return;
       const commentButton = document.getElementById('commentFormButton');
       if (commentButton) commentButton.click();
       return;
@@ -41,18 +59,21 @@ chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
     const isTyping = tag === 'input' || tag === 'textarea' || isCommenting || onWritePage;
     if (isTyping) return;
 
-    if (key === scrollTopKey) {
+    if (key === shortcutKeys.scrollTopKey) {
+      if (!shortcutEnabled.scrollTopKey) return;
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
-    if (key === writeKey) {
+    if (key === shortcutKeys.writeKey) {
+      if (!shortcutEnabled.writeKey) return;
       const board = extractBoardFromUrl(location.href);
       if (board) location.href = `https://arca.live/b/${board}/write`;
       return;
     }
 
-    if (key === commentKey) {
+    if (key === shortcutKeys.commentKey) {
+      if (!shortcutEnabled.commentKey) return;
       const replyTextarea = document.querySelector('textarea.reply-form-textarea');
       if (replyTextarea) {
         replyTextarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -71,19 +92,22 @@ chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
       return;
     }
 
-    if (key === likeKey) {
+    if (key === shortcutKeys.likeKey) {
+      if (!shortcutEnabled.likeKey) return;
       const upBtn = document.querySelector('#rateUp');
       if (upBtn) upBtn.click();
       return;
     }
 
-    if (key === dislikeKey) {
+    if (key === shortcutKeys.dislikeKey) {
+      if (!shortcutEnabled.dislikeKey) return;
       const downBtn = document.querySelector('#rateDown');
       if (downBtn) downBtn.click();
       return;
     }
 
-    if (key === bestKey) {
+    if (key === shortcutKeys.bestKey) {
+      if (!shortcutEnabled.bestKey) return;
       const board = extractBoardFromUrl(location.href);
       if (!board) return;
 
@@ -101,9 +125,12 @@ chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
       return;
     }
 
-    if (key === prevPageKey || key === nextPageKey) {
+    if (
+      (key === shortcutKeys.prevPageKey && shortcutEnabled.prevPageKey) ||
+      (key === shortcutKeys.nextPageKey && shortcutEnabled.nextPageKey)
+    ) {
       const currentPage = getCurrentPage();
-      const newPage = key === prevPageKey ? currentPage - 1 : currentPage + 1;
+      const newPage = key === shortcutKeys.prevPageKey ? currentPage - 1 : currentPage + 1;
       const board = extractBoardFromUrl(location.href);
       const isViewingPost = /\/b\/[^/]+\/\d+/.test(location.pathname);
 
@@ -117,7 +144,10 @@ chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
       return;
     }
 
-    if (key === prevKey || key === nextKey) {
+    if (
+      (key === shortcutKeys.prevKey && shortcutEnabled.prevKey) ||
+      (key === shortcutKeys.nextKey && shortcutEnabled.nextKey)
+    ) {
       const rows = Array.from(document.querySelectorAll('.vrow.column, .vrow.hybrid'));
       const filteredRows = rows.filter(row => {
         const cls = row.className;
@@ -141,7 +171,7 @@ chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
 
       const isDeleted = href => href && href.includes('#c_');
 
-      if (key === prevKey) {
+      if (key === shortcutKeys.prevKey && shortcutEnabled.prevKey) {
         for (let i = currentIndex - 1; i >= 0; i--) {
           const href = getHref(filteredRows[i]);
           if (href && !isDeleted(href)) {
@@ -166,7 +196,7 @@ chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
         }
       }
 
-      if (key === nextKey) {
+      if (key === shortcutKeys.nextKey && shortcutEnabled.nextKey) {
         for (let i = currentIndex + 1; i < filteredRows.length; i++) {
           const href = getHref(filteredRows[i]);
           if (href && !isDeleted(href)) {
@@ -199,9 +229,21 @@ chrome.runtime.sendMessage({ action: 'getKeys' }, (keys) => {
 
 // 실시간 상태 변경 감지
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'sync' && 'enabled' in changes) {
+  if (area !== 'sync') return;
+
+  if ('enabled' in changes) {
     isEnabled = changes.enabled.newValue !== false;
   }
+
+  SHORTCUT_KEYS.forEach((key) => {
+    if (key in changes) {
+      shortcutKeys[key] = (changes[key].newValue || DEFAULT_KEYS[key]).toLowerCase();
+    }
+    const enabledKey = `${key}Enabled`;
+    if (enabledKey in changes) {
+      shortcutEnabled[key] = changes[enabledKey].newValue !== false;
+    }
+  });
 });
 
 function handleHashNavigation() {
@@ -226,7 +268,7 @@ function handleHashNavigation() {
 
   const isDeleted = href => href && href.includes('#c_');
 
-  if (hash.includes('#first')) {
+  if (hash.includes('#first') && shortcutEnabled.nextKey) {
     for (let i = 0; i < filteredRows.length; i++) {
       const href = getHref(filteredRows[i]);
       if (href && !isDeleted(href)) {
@@ -236,7 +278,7 @@ function handleHashNavigation() {
     }
   }
 
-  if (hash.includes('#last')) {
+  if (hash.includes('#last') && shortcutEnabled.prevKey) {
     for (let i = filteredRows.length - 1; i >= 0; i--) {
       const href = getHref(filteredRows[i]);
       if (href && !isDeleted(href)) {

@@ -1,75 +1,119 @@
+const SHORTCUT_KEYS = [
+  'prevKey', 'nextKey', 'prevPageKey', 'nextPageKey', 'scrollTopKey',
+  'writeKey', 'commentKey',
+  'likeKey', 'dislikeKey', 'bestKey'
+];
+
+function updateShortcutRowState(key, isEnabled) {
+  const row = document.querySelector(`.shortcut-row[data-shortcut="${key}"]`);
+  if (row) {
+    row.classList.toggle('disabled', !isEnabled);
+  }
+  const hint = document.querySelector(`.alt-hint[data-shortcut-hint="${key}"]`);
+  if (hint) {
+    hint.classList.toggle('disabled', !isEnabled);
+  }
+}
+
+function updateMasterState(isEnabled) {
+  const content = document.querySelector('.content');
+  if (content) {
+    content.classList.toggle('all-disabled', !isEnabled);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    const keyList = [
-      'prevKey', 'nextKey', 'prevPageKey', 'nextPageKey', 'scrollTopKey',
-      'writeKey', 'commentKey',
-      'likeKey', 'dislikeKey', 'bestKey', 'enabled'
-    ];
-  
-    chrome.storage.sync.get(keyList, (data) => {
-      keyList.forEach(key => {
-        const input = document.getElementById(`${key}Input`);
-        if (input) {
-          if (input.type === 'checkbox') {
-            input.checked = data[key] !== false;
-          } else {
-            input.value = data[key] || getDefaultKey(key);
-          }
-        }
-      });
-      
-      // 토글 상태 로드 (input type 체크로 통합 처리됨)
-      const toggle = document.getElementById('enabledToggle');
-      if (toggle) {
-        toggle.checked = data.enabled !== false;
+  const storageKeys = [
+    ...SHORTCUT_KEYS,
+    ...SHORTCUT_KEYS.map((key) => `${key}Enabled`),
+    'enabled'
+  ];
+
+  chrome.storage.sync.get(storageKeys, (data) => {
+    SHORTCUT_KEYS.forEach((key) => {
+      const input = document.getElementById(`${key}Input`);
+      if (input) {
+        input.value = data[key] || getDefaultKey(key);
       }
-    });
-  
-    document.getElementById('saveButton').addEventListener('click', () => {
-      const newData = {};
-      const used = new Set();
-  
-      for (const key of keyList) {
-        const input = document.getElementById(`${key}Input`);
-        if (input.type === 'checkbox') {
-          newData[key] = input.checked;
-          continue;
-        }
-        
-        const value = input.value.trim().toLowerCase();
-        if (!/^[a-z0-9]$/.test(value)) {
-          alert('영문 또는 숫자 한 글자로만 설정 가능합니다.');
-          return;
-        }
-        if (used.has(value)) {
-          alert('모든 단축키는 서로 달라야 합니다.');
-          return;
-        }
-        used.add(value);
-        newData[key] = value;
+
+      const isKeyEnabled = data[`${key}Enabled`] !== false;
+      const keyToggle = document.getElementById(`${key}Toggle`);
+      if (keyToggle) {
+        keyToggle.checked = isKeyEnabled;
       }
-  
-      chrome.storage.sync.set(newData, () => {
-        alert('단축키가 저장되었습니다.');
-        window.location.href = 'default.html';
-      });
+      updateShortcutRowState(key, isKeyEnabled);
     });
-  
-    document.getElementById('cancelButton').addEventListener('click', () => {
+
+    const toggle = document.getElementById('enabledToggle');
+    const isMasterEnabled = data.enabled !== false;
+    if (toggle) {
+      toggle.checked = isMasterEnabled;
+    }
+    updateMasterState(isMasterEnabled);
+  });
+
+  const masterToggle = document.getElementById('enabledToggle');
+  if (masterToggle) {
+    masterToggle.addEventListener('change', (e) => {
+      updateMasterState(e.target.checked);
+    });
+  }
+
+  SHORTCUT_KEYS.forEach((key) => {
+    const keyToggle = document.getElementById(`${key}Toggle`);
+    if (keyToggle) {
+      keyToggle.addEventListener('change', (e) => {
+        updateShortcutRowState(key, e.target.checked);
+      });
+    }
+
+    const input = document.getElementById(`${key}Input`);
+    if (input) input.addEventListener('focus', () => input.select());
+  });
+
+  document.getElementById('saveButton').addEventListener('click', () => {
+    const newData = {};
+    const used = new Set();
+
+    for (const key of SHORTCUT_KEYS) {
+      const input = document.getElementById(`${key}Input`);
+      const value = input.value.trim().toLowerCase();
+      if (!/^[a-z0-9]$/.test(value)) {
+        alert('영문 또는 숫자 한 글자로만 설정 가능합니다.');
+        return;
+      }
+      if (used.has(value)) {
+        alert('모든 단축키는 서로 달라야 합니다.');
+        return;
+      }
+      used.add(value);
+      newData[key] = value;
+
+      const keyToggle = document.getElementById(`${key}Toggle`);
+      newData[`${key}Enabled`] = keyToggle ? keyToggle.checked : true;
+    }
+
+    if (masterToggle) {
+      newData.enabled = masterToggle.checked;
+    }
+
+    chrome.storage.sync.set(newData, () => {
+      alert('단축키가 저장되었습니다.');
       window.location.href = 'default.html';
     });
-  
-    keyList.forEach(id => {
-      const input = document.getElementById(`${id}Input`);
-      if (input) input.addEventListener('focus', () => input.select());
-    });
   });
-  
-  function getDefaultKey(key) {
-    const defaults = {
-      prevKey: 'z', nextKey: 'x', prevPageKey: 'a', nextPageKey: 's',
-      scrollTopKey: 'q', writeKey: 'w',
-      commentKey: 'c',
-      likeKey: 'v', dislikeKey: 'f', bestKey: 'd'
-    };
-    return defaults[key] || '';
-  }
+
+  document.getElementById('cancelButton').addEventListener('click', () => {
+    window.location.href = 'default.html';
+  });
+});
+
+function getDefaultKey(key) {
+  const defaults = {
+    prevKey: 'z', nextKey: 'x', prevPageKey: 'a', nextPageKey: 's',
+    scrollTopKey: 'q', writeKey: 'w',
+    commentKey: 'c',
+    likeKey: 'v', dislikeKey: 'f', bestKey: 'd'
+  };
+  return defaults[key] || '';
+}
